@@ -2,6 +2,7 @@ package hu.kirdev.szaunaweb.user
 
 import hu.kirdev.szaunaweb.config.JwtService
 import hu.kirdev.szaunaweb.exception.JwtException
+import hu.kirdev.szaunaweb.exception.UserAuthorityException
 import hu.kirdev.szaunaweb.exception.UserNotFoundException
 import io.jsonwebtoken.Claims
 import jakarta.servlet.http.HttpServletRequest
@@ -33,6 +34,27 @@ class UserService(
         val claims: Claims =
             jwtService.getClaims(authCookie.value) ?: throw JwtException("User token claims are missing!")
         return MeResponse(claims)
+    }
+
+    fun getUserProfile(authSub: String?) : UserProfileDto{
+        if (authSub == null) throw UserAuthorityException("The authSub is missing!")
+
+        val user = findByAuthSub(authSub)
+
+        return UserProfileDto(user);
+    }
+
+    fun editUserProfile(authSub: String?, dto: UpdateUserProfileDto): UserProfileDto {
+        if (authSub == null) throw UserAuthorityException("The authSub is missing!")
+
+        var user = findByAuthSub(authSub)
+
+        if (user.requestReminders != dto.requestReminders) {
+            user.requestReminders = dto.requestReminders
+            user = userEntityRepository.save(user)
+        }
+
+        return UserProfileDto(user)
     }
 
 }

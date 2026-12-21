@@ -1,5 +1,6 @@
 package hu.kirdev.szaunaweb.user
 
+import hu.kirdev.szaunaweb.config.AuthSubPrincipal
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.media.Content
 import io.swagger.v3.oas.annotations.media.Schema
@@ -10,6 +11,8 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PatchMapping
+import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
@@ -41,6 +44,26 @@ class UserController(
     @GetMapping("/me")
     fun me(request: HttpServletRequest): MeResponse {
         return userService.me(request);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'SAUNA_MASTER', 'TRAINEE', 'USER')")
+    @GetMapping("/profile")
+    fun userProfile(
+        @AuthSubPrincipal
+        authSub: String?
+    ): UserProfileDto {
+        return userService.getUserProfile(authSub);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN', 'SAUNA_MASTER', 'TRAINEE', 'USER')")
+    @PatchMapping("/profile")
+    fun updateProfile(
+        @AuthSubPrincipal
+        authSub: String?,
+        @RequestBody
+        dto: UpdateUserProfileDto
+    ): UserProfileDto {
+        return userService.editUserProfile(authSub, dto);
     }
 
 }
