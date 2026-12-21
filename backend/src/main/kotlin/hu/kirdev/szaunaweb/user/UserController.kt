@@ -7,6 +7,12 @@ import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.responses.ApiResponses
 import jakarta.servlet.http.HttpServletRequest
+import jakarta.validation.Valid
+import org.springdoc.core.annotations.ParameterObject
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
+import org.springframework.data.web.PageableDefault
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.security.access.prepost.PreAuthorize
@@ -14,6 +20,7 @@ import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 
@@ -60,10 +67,34 @@ class UserController(
     fun updateProfile(
         @AuthSubPrincipal
         authSub: String?,
+        @Valid
         @RequestBody
         dto: UpdateUserProfileDto
     ): UserProfileDto {
         return userService.editUserProfile(authSub, dto);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN')")
+    @GetMapping("/profiles")
+    fun profiles(
+        @RequestParam(required = false)
+        search: String?,
+
+        @RequestParam(required = false)
+        role: UserRole?,
+
+        @RequestParam(required = false)
+        banned: Boolean?,
+
+        @ParameterObject
+        @PageableDefault(size = 10, sort = ["displayName"], direction = Sort.Direction.ASC)
+        pageable: Pageable,
+
+        @AuthSubPrincipal
+        authSub: String?
+
+    ): Page<UserProfileDto> {
+        return userService.getUsers(search, role, banned, pageable, authSub)
     }
 
 }

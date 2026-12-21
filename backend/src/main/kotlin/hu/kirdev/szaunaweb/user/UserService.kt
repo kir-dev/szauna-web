@@ -7,7 +7,11 @@ import hu.kirdev.szaunaweb.exception.UserNotFoundException
 import io.jsonwebtoken.Claims
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.beans.factory.annotation.Value
+import org.springframework.data.domain.Page
+import org.springframework.data.domain.PageRequest
+import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.util.*
 
 @Service
@@ -36,7 +40,8 @@ class UserService(
         return MeResponse(claims)
     }
 
-    fun getUserProfile(authSub: String?) : UserProfileDto{
+    @Transactional(readOnly = true)
+    fun getUserProfile(authSub: String?): UserProfileDto {
         if (authSub == null) throw UserAuthorityException("The authSub is missing!")
 
         val user = findByAuthSub(authSub)
@@ -44,6 +49,7 @@ class UserService(
         return UserProfileDto(user);
     }
 
+    @Transactional(readOnly = false)
     fun editUserProfile(authSub: String?, dto: UpdateUserProfileDto): UserProfileDto {
         if (authSub == null) throw UserAuthorityException("The authSub is missing!")
 
@@ -55,6 +61,33 @@ class UserService(
         }
 
         return UserProfileDto(user)
+    }
+
+    @Transactional(readOnly = true)
+    fun getUsers(
+        search: String?,
+        role: UserRole?,
+        banned: Boolean?,
+        pageable: Pageable,
+        authSub: String?,
+    ): Page<UserProfileDto> {
+        if (authSub == null) throw UserAuthorityException("The authSub is missing!")
+
+        println(search)
+        val users = userEntityRepository.search(toLikePattern(search), role, banned, pageable)
+
+        return users.map {
+            UserProfileDto(it)
+        }
+    }
+    private fun toLikePattern(raw: String?): String? {
+        val trimmed = raw?.trim()?.lowercase()
+        if (trimmed.isNullOrEmpty()) return null
+        val escaped = trimmed
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_")
+        return "%$escaped%"
     }
 
 }

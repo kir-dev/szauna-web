@@ -51,7 +51,7 @@ export const navItems: NavItem[] = [
         path: "admin/profile",
         label: "Fiókkezelő",
         element: <ProfileManagerPage/>,
-        roles: ["TRAINEE","SAUNE_MATER","ADMIN"],
+        roles: ["ADMIN"],
         icon: <UserGroup/>
     }
 ];

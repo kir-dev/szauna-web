@@ -58,3 +58,7 @@ data class UpdateUserProfileDto(
     @field:NotNull
     val requestReminders: Boolean,
 )
+
+data class BanUserDto(
+    val reason: String,
+)
