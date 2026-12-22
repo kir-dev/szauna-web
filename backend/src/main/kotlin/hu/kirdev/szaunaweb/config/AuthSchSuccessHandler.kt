@@ -89,7 +89,7 @@ class AuthSchSuccessHandler(
 
         val cookie = jwtService.generateAuthTokenCookie(token)
 
-        if (!user.isBanned) {
+        if (!user.isBanned||user.role == UserRole.ADMIN) {
             response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString())
             redirectStrategy.sendRedirect(request, response, "$frontendUrl/dashboard")
         } else {
