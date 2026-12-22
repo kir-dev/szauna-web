@@ -16,6 +16,7 @@ import ProfilePage from "./pages/main/pages/profile/ProfilePage.tsx";
 import {logout} from "./pages/main/main-service.ts";
 import OpeningPage from "./pages/main/pages/opening/OpeningPage.tsx";
 import ProfileManagerPage from "./pages/main/pages/profile/ProfileManagerPage.tsx";
+import BanPage from "./pages/ban/BanPage.tsx";
 
 export interface NavItem {
     path: string;
@@ -64,6 +65,10 @@ const router = createBrowserRouter([
     {
         path: '/forbidden',
         Component: ForbiddenPage
+    },
+    {
+        path: '/ban',
+        Component: BanPage
     },
     {
         path: '/login',
