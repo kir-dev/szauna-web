@@ -74,7 +74,6 @@ class UserService(
     ): Page<UserProfileDto> {
         if (authSub == null) throw UserAuthorityException("The authSub is missing!")
 
-        println(search)
         val users = userEntityRepository.search(toLikePattern(search), role, banned, pageable)
 
         return users.map {
@@ -93,10 +92,14 @@ class UserService(
     }
 
     @Transactional(readOnly = false)
-    fun banUser(authSub: String?, dto: BanUserDto, publicId: UUID): UserProfileDto{
+    fun banUser(authSub: String?, dto: BanUserDto, publicId: UUID): UserProfileDto {
         if (authSub == null) throw UserAuthorityException("The authSub is missing!")
 
         val bannedBy = findByAuthSub(authSub)
+
+        if (bannedBy.role != UserRole.ADMIN) {
+            throw UserAuthorityException("You do not have permission to ban!")
+        }
 
         val user = findByPublicId(publicId)
 
@@ -111,7 +114,12 @@ class UserService(
     }
 
     @Transactional(readOnly = false)
-    fun unbanUser(publicId: UUID): UserProfileDto{
+    fun unbanUser(publicId: UUID, authSub: String?): UserProfileDto {
+        if (authSub == null) throw UserAuthorityException("The authSub is missing!")
+        val adminUser = findByAuthSub(authSub)
+        if (adminUser.role != UserRole.ADMIN) {
+            throw UserAuthorityException("You do not have permission to unban!")
+        }
         val user = findByPublicId(publicId)
         user.isBanned = false
         user.bannedBy = null
