@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest
 import org.springframework.data.domain.Pageable
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.time.Instant
 import java.util.*
 
 @Service
@@ -80,6 +81,7 @@ class UserService(
             UserProfileDto(it)
         }
     }
+
     private fun toLikePattern(raw: String?): String? {
         val trimmed = raw?.trim()?.lowercase()
         if (trimmed.isNullOrEmpty()) return null
@@ -88,6 +90,36 @@ class UserService(
             .replace("%", "\\%")
             .replace("_", "\\_")
         return "%$escaped%"
+    }
+
+    @Transactional(readOnly = false)
+    fun banUser(authSub: String?, dto: BanUserDto, publicId: UUID): UserProfileDto{
+        if (authSub == null) throw UserAuthorityException("The authSub is missing!")
+
+        val bannedBy = findByAuthSub(authSub)
+
+        val user = findByPublicId(publicId)
+
+        user.bannedAt = Instant.now()
+        user.bannedBy = bannedBy
+        user.isBanned = true
+        user.banReason = dto.reason
+
+        val savedUser = userEntityRepository.save(user)
+
+        return UserProfileDto(savedUser)
+    }
+
+    @Transactional(readOnly = false)
+    fun unbanUser(publicId: UUID): UserProfileDto{
+        val user = findByPublicId(publicId)
+        user.isBanned = false
+        user.bannedBy = null
+        user.banReason = null
+        user.bannedAt = null
+
+        val savedUser = userEntityRepository.save(user)
+        return UserProfileDto(savedUser)
     }
 
 }

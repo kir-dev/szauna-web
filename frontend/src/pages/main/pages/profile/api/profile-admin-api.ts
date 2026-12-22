@@ -118,30 +118,30 @@ export async function getUsersApi(params: GetUsersParams = {}, signal?: AbortSig
 }
 
 export async function banUserApi(publicId: string, body: BanUserRequest): Promise<UserProfileResponse> {
-    // const res = await apiClient.patch<UserProfileResponse>(`${BASE}/${publicId}/ban`, body);
-    // return res.data;
+    const res = await apiClient.patch<UserProfileResponse>(`/v1/user/profiles/${publicId}/ban`, body);
+    return res.data;
 
-    await delay(400);
-    return updateFake(publicId, {
-        isBanned: true,
-        banReason: body.reason,
-        bannedBy: "Teszt Admin",
-        bannedAt: new Date().toISOString(),
-    });
+    //await delay(400);
+    //return updateFake(publicId, {
+    //    isBanned: true,
+    //    banReason: body.reason,
+    //    bannedBy: "Teszt Admin",
+    //    bannedAt: new Date().toISOString(),
+    //});
 }
 
 export async function unbanUserApi(publicId: string): Promise<UserProfileResponse> {
-    // const res = await apiClient.delete<UserProfileResponse>(`${BASE}/${publicId}/ban`);
-    // return res.data;
+    const res = await apiClient.delete<UserProfileResponse>(`/v1/user/profiles/${publicId}/ban`);
+    return res.data;
 
-    await delay(400);
-    return updateFake(publicId, {isBanned: false, banReason: null, bannedBy: null, bannedAt: null});
+    //await delay(400);
+    //return updateFake(publicId, {isBanned: false, banReason: null, bannedBy: null, bannedAt: null});
 }
 
-function updateFake(publicId: string, patch: Partial<UserProfileResponse>) {
-    const user = fakeUsers.find((u) => u.publicId === publicId);
-    if (!user) throw new Error("A felhasználó nem található.");
-    const updated = {...user, ...patch};
-    fakeUsers = fakeUsers.map((u) => (u.publicId === publicId ? updated : u));
-    return {...updated};
-}
+//function updateFake(publicId: string, patch: Partial<UserProfileResponse>) {
+//    const user = fakeUsers.find((u) => u.publicId === publicId);
+//    if (!user) throw new Error("A felhasználó nem található.");
+//    const updated = {...user, ...patch};
+//    fakeUsers = fakeUsers.map((u) => (u.publicId === publicId ? updated : u));
+//    return {...updated};
+//}
