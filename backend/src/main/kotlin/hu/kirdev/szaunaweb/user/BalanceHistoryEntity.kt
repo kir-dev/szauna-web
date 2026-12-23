@@ -12,9 +12,11 @@ import jakarta.persistence.Index
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.ManyToOne
 import jakarta.persistence.Table
+import org.hibernate.annotations.UuidGenerator
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
 import java.time.Instant
+import java.util.UUID
 
 @Entity
 @EntityListeners(AuditingEntityListener::class)
@@ -25,6 +27,10 @@ import java.time.Instant
     ]
 )
 class BalanceHistoryEntity(
+
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    @Column(name = "public_id", nullable = false, unique = true, updatable = false)
+    var publicId: UUID? = null,
 
     @Enumerated(EnumType.STRING)
     @Column(name = "type", nullable = false)

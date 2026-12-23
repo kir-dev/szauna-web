@@ -13,7 +13,7 @@ import {userStore} from "./auth/user-store.ts";
 import {
     CalendarRange,
     ClipboardClock,
-    Currency,
+    Currency, Landmark,
     LayoutDashboard,
     PiggyBank,
     User,
@@ -27,6 +27,7 @@ import OpeningPage from "./pages/main/pages/opening/OpeningPage.tsx";
 import ProfileManagerPage from "./pages/main/pages/profile/ProfileManagerPage.tsx";
 import BanPage from "./pages/ban/BanPage.tsx";
 import BalancePage from "./pages/main/pages/balance/BalancePage.tsx";
+import BalanceManagerPage from "./pages/main/pages/balance/BalanceManagerPage.tsx";
 
 export interface NavItem {
     path: string;
@@ -78,6 +79,13 @@ export const navItems: NavItem[] = [
         element: <ProfileManagerPage/>,
         roles: ["ADMIN"],
         icon: <UserGroup/>
+    },
+    {
+        path: "admin/balance",
+        label: "Egyenlegkezelő",
+        element: <BalanceManagerPage/>,
+        roles: ["ADMIN"],
+        icon: <Landmark/>
     }
 ];
 
