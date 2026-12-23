@@ -10,13 +10,23 @@ import {type ReactNode, useEffect} from "react";
 import {authMe} from "./auth/auth-service.ts";
 import DashboardPage from "./pages/main/pages/dashboard/DashboardPage.tsx";
 import {userStore} from "./auth/user-store.ts";
-import {CalendarRange, ClipboardClock, LayoutDashboard, UserGroup, UserGroupIcon} from "lucide-react";
+import {
+    CalendarRange,
+    ClipboardClock,
+    Currency,
+    LayoutDashboard,
+    PiggyBank,
+    User,
+    UserGroup,
+    UserGroupIcon
+} from "lucide-react";
 import BookingPage from "./pages/main/pages/booking/BookingPage.tsx";
 import ProfilePage from "./pages/main/pages/profile/ProfilePage.tsx";
 import {logout} from "./pages/main/main-service.ts";
 import OpeningPage from "./pages/main/pages/opening/OpeningPage.tsx";
 import ProfileManagerPage from "./pages/main/pages/profile/ProfileManagerPage.tsx";
 import BanPage from "./pages/ban/BanPage.tsx";
+import BalancePage from "./pages/main/pages/balance/BalancePage.tsx";
 
 export interface NavItem {
     path: string;
@@ -40,6 +50,20 @@ export const navItems: NavItem[] = [
         element: <BookingPage/>,
         roles: ["USER", "ADMIN", "TRAINEE", "SAUNA_MATER"],
         icon: <CalendarRange />
+    },
+    {
+        path: "balance",
+        label: "Egyenlegem",
+        element: <BalancePage/>,
+        roles: ["USER", "ADMIN", "TRAINEE", "SAUNA_MATER"],
+        icon: <PiggyBank />
+    },
+    {
+        path: "profile",
+        label: "Fiókom",
+        element: <ProfilePage/>,
+        roles: ["USER", "ADMIN", "TRAINEE", "SAUNA_MATER"],
+        icon: <User />
     },
     {
         path:"admin/opening",
