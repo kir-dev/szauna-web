@@ -144,10 +144,10 @@ export async function getAllBalanceHistoryApi(
     params: GetAllBalanceHistoryParams = {},
     signal?: AbortSignal
 ): Promise<Page<BalanceHistoryResponse>> {
-    // const res = await apiClient.get<Page<BalanceHistoryResponse>>(BASE, {params, signal});
-    // return res.data;
+    const res = await apiClient.get<Page<BalanceHistoryResponse>>("/v1/balance-history", {params, signal});
+    return res.data;
 
-    return fakePage(params, signal);
+    //return fakePage(params, signal);
 }
 
 export async function createBalanceChangeApi(body: CreateBalanceChangeRequest): Promise<BalanceHistoryResponse> {
@@ -177,16 +177,16 @@ export async function createBalanceChangeApi(body: CreateBalanceChangeRequest): 
 
 // A már meglévő felhasználólista végpontot használja
 export async function searchUsersApi(search: string, signal?: AbortSignal): Promise<UserSummary[]> {
-    // const res = await apiClient.get<Page<UserSummary>>("/v1/user/profiles", {
-    //     params: {search: search.trim() || undefined, page: 0, size: 8, sort: "displayName,ASC"},
-    //     signal,
-    // });
-    // return res.data.content;
+    const res = await apiClient.get<Page<UserSummary>>("/v1/user/profiles", {
+        params: {search: search.trim() || undefined, page: 0, size: 8, sort: "displayName,ASC"},
+        signal,
+    });
+    return res.data.content;
 
-    await delay(200);
-    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-    const q = stripAccents(search.trim().toLowerCase());
-    return fakeUsers
-        .filter((u) => !q || stripAccents(u.displayName.toLowerCase()).includes(q) || u.email.includes(q))
-        .map((u) => ({...u}));
+    //await delay(200);
+    //if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    //const q = stripAccents(search.trim().toLowerCase());
+    //return fakeUsers
+    //    .filter((u) => !q || stripAccents(u.displayName.toLowerCase()).includes(q) || u.email.includes(q))
+    //    .map((u) => ({...u}));
 }

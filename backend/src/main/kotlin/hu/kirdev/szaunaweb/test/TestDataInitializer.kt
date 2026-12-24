@@ -17,6 +17,10 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
+import hu.kirdev.szaunaweb.user.BalanceChangeType
+import hu.kirdev.szaunaweb.user.BalanceHistoryEntity
+import jakarta.persistence.EntityManager
+import java.time.ZoneId
 
 @Component
 @Profile("test")
@@ -24,6 +28,7 @@ class TestDataInitializer(
     private val userRepository: UserEntityRepository,
     private val openingTypeRepository: OpeningTypeEntityRepository,
     private val openingRepository: OpeningEntityRepository,
+    private val entityManager: EntityManager,
 ) : CommandLineRunner {
 
     @Transactional
@@ -219,6 +224,9 @@ class TestDataInitializer(
         }
 
         openingRepository.saveAll(generated)
+        listOf(adminUser, me, regularUser).forEach { user ->
+            createBalanceHistory(user, admins = listOf(adminUser, me))
+        }
     }
 
     private fun buildOpening(
@@ -293,6 +301,62 @@ class TestDataInitializer(
         index % 9 == 4 -> 0                      // ingyenes nyitás
         index % 7 == 2 -> type.defaultPrice + 500 // egyedi ár
         else -> type.defaultPrice
+    }
+
+    private data class BalanceChange(
+        val type: BalanceChangeType,
+        val value: Int,
+        val message: String?,
+    )
+
+    // A ciklus összege 0, így a history vége mindig a felhasználó aktuális egyenlege
+    private val balanceCycle = listOf(
+        BalanceChange(BalanceChangeType.DEPOSIT, 5000, "Készpénzes befizetés"),
+        BalanceChange(BalanceChangeType.CHARGE, -1500, "Normál nyitás"),
+        BalanceChange(BalanceChangeType.CHARGE, -3000, "VIP / Zártkörű nyitás"),
+        BalanceChange(BalanceChangeType.ADJUSTMENT, 1500, "Téves terhelés jóváírása"),
+        BalanceChange(BalanceChangeType.CHARGE, -1500, "Normál nyitás"),
+        BalanceChange(BalanceChangeType.DEPOSIT, 3000, "Átutalás"),
+        BalanceChange(BalanceChangeType.CHARGE, -1500, null), // üzenet nélküli eset
+        BalanceChange(BalanceChangeType.CHARGE, -1500, "Normál nyitás"),
+        BalanceChange(BalanceChangeType.ADJUSTMENT, -500, "Elírt befizetés korrekciója"),
+    )
+
+    private fun createBalanceHistory(user: UserEntity, admins: List<UserEntity>, cycles: Int = 4) {
+        val changes = listOf(BalanceChange(BalanceChangeType.DEPOSIT, user.balance, "Kezdő feltöltés")) +
+                List(cycles) { balanceCycle }.flatten()
+
+        val today = LocalDate.now()
+        var balance = 0
+
+        val entries = changes.mapIndexed { i, change ->
+            balance += change.value
+            val createdAt = today.minusDays((changes.size - i) * 3L)
+                .atTime(10 + i % 9, (i * 7) % 60)
+                .atZone(ZoneId.systemDefault())
+                .toInstant()
+
+            val entry = BalanceHistoryEntity(
+                type = change.type,
+                valueChange = change.value,
+                balanceAfter = balance,
+                message = change.message,
+                user = user,
+                createdBy = admins[i % admins.size],
+            )
+            entityManager.persist(entry)
+            entry to createdAt
+        }
+        entityManager.flush()
+
+        // A @CreatedDate mentéskor felülírja a dátumot, ezért utólag állítjuk be
+        entries.forEach { (entry, createdAt) ->
+            entityManager
+                .createNativeQuery("UPDATE balance_history SET created_at = :createdAt WHERE public_id = :publicId")
+                .setParameter("createdAt", createdAt)
+                .setParameter("publicId", entry.publicId)
+                .executeUpdate()
+        }
     }
 
 }
