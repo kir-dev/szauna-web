@@ -151,28 +151,28 @@ export async function getAllBalanceHistoryApi(
 }
 
 export async function createBalanceChangeApi(body: CreateBalanceChangeRequest): Promise<BalanceHistoryResponse> {
-    // const res = await apiClient.post<BalanceHistoryResponse>(BASE, body);
-    // return res.data;
+    const res = await apiClient.post<BalanceHistoryResponse>("/v1/balance-history", body);
+    return res.data;
 
-    await delay(400);
-    const user = fakeUsers.find((u) => u.publicId === body.userId);
-    if (!user) throw new Error("A felhasználó nem található.");
-    if (user.balance + body.valueChange < 0) throw new Error("Az egyenleg nem lehet negatív.");
-    user.balance += body.valueChange;
-
-    const created: BalanceHistoryResponse = {
-        publicId: crypto.randomUUID(),
-        type: body.type,
-        valueChange: body.valueChange,
-        balanceAfter: user.balance,
-        message: body.message,
-        createdAt: new Date().toISOString(),
-        user: {publicId: user.publicId, displayName: user.displayName, email: user.email},
-        createdBy: FAKE_ADMIN,
-        booking: null,
-    };
-    fakeHistory = [created, ...fakeHistory];
-    return created;
+    //await delay(400);
+    //const user = fakeUsers.find((u) => u.publicId === body.userId);
+    //if (!user) throw new Error("A felhasználó nem található.");
+    //if (user.balance + body.valueChange < 0) throw new Error("Az egyenleg nem lehet negatív.");
+    //user.balance += body.valueChange;
+//
+    //const created: BalanceHistoryResponse = {
+    //    publicId: crypto.randomUUID(),
+    //    type: body.type,
+    //    valueChange: body.valueChange,
+    //    balanceAfter: user.balance,
+    //    message: body.message,
+    //    createdAt: new Date().toISOString(),
+    //    user: {publicId: user.publicId, displayName: user.displayName, email: user.email},
+    //    createdBy: FAKE_ADMIN,
+    //    booking: null,
+    //};
+    //fakeHistory = [created, ...fakeHistory];
+    //return created;
 }
 
 // A már meglévő felhasználólista végpontot használja

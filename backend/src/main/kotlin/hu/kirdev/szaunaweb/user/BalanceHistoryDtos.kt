@@ -1,6 +1,8 @@
 package hu.kirdev.szaunaweb.user
 
+import com.fasterxml.jackson.annotation.JsonIgnore
 import hu.kirdev.szaunaweb.opening.OpeningBookingEntity
+import jakarta.validation.constraints.AssertTrue
 import jakarta.validation.constraints.Size
 import org.jetbrains.annotations.NotNull
 import java.time.Instant
@@ -74,6 +76,15 @@ data class BalanceChangeRequest(
     val type: BalanceChangeType,
     @field:NotNull
     val valueChange: Int,
-    @field:Size(min = 0, max = 255, message = "")
+    @field:Size(max = 255)
     val message: String?,
-)
+) {
+    @get:JsonIgnore
+    @get:AssertTrue(message = "valueChange sign does not match the type")
+    val isValueChangeValid: Boolean
+        get() = when (type) {
+            BalanceChangeType.DEPOSIT -> valueChange > 0
+            BalanceChangeType.CHARGE -> valueChange < 0
+            BalanceChangeType.ADJUSTMENT -> valueChange != 0
+        }
+}

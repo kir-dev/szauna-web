@@ -22,4 +22,6 @@ interface BalanceHistoryEntityRepository :
         spec: Specification<BalanceHistoryEntity>,
         pageable: Pageable,
     ): Page<BalanceHistoryEntity>
+
+    fun user(user: UserEntity): MutableList<BalanceHistoryEntity>
 }

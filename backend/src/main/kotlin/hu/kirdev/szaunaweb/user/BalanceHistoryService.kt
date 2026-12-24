@@ -78,4 +78,27 @@ class BalanceHistoryService(
             cb.and(*predicates.toTypedArray())
         }
     }
+
+    fun changeBalance(authSub: String?, dto: BalanceChangeRequest): BalanceHistoryResponse{
+        if (authSub == null) throw UserAuthorityException("The authSub is missing!")
+        val createdBy = userService.findByAuthSub(authSub)
+        val user = userService.findByPublicId(dto.userId)
+
+        user.balance += dto.valueChange
+
+        val saved = balanceHistoryEntityRepository.save(
+            BalanceHistoryEntity(
+                type = dto.type,
+                valueChange = dto.valueChange,
+                balanceAfter = user.balance,
+                message = dto.message,
+                createdBy = createdBy,
+                booking = null,
+                user = user
+            )
+        )
+
+        return BalanceHistoryResponse(saved)
+
+    }
 }
